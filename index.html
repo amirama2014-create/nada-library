@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Private Library — Vintage Bookshelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<style>
+  :root {
+    --bg-deep: #16100c;
+    --bg-warm: #231710;
+    --wood-top: #5c3a21;
+    --wood-front: #3b2313;
+    --wood-dark: #221309;
+    --brass: #d4af37;
+    --brass-soft: #c5a059;
+    --parchment: #f4ebd9;
+    --parchment-dim: #cbbba0;
+    --ink: #2b1d14;
+    --accent: #9b3d2b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(212, 163, 90, 0.14) 0%, transparent 65%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 48px);
+    color: var(--parchment);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+    padding-bottom: 80px;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 36px 20px 24px;
+    position: relative;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .ornament {
+    color: var(--brass-soft);
+    font-size: 13px;
+    letter-spacing: 6px;
+    opacity: 0.75;
+    margin-bottom: 8px;
+  }
+
+  #libraryTitle {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(30px, 6vw, 46px);
+    font-weight: 700;
+    color: var(--parchment);
+    text-shadow: 0 2px 14px rgba(212, 175, 55, 0.25);
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  #libraryTitle:hover {
+    background: rgba(212, 175, 55, 0.08);
+  }
+
+  .subtitle {
+    color: var(--parchment-dim);
+    font-size: 14px;
+    font-style: italic;
+    margin-top: 6px;
+    opacity: 0.85;
+  }
+
+  /* Action Bar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px auto 10px;
+    padding: 0 16px;
+    max-width: 900px;
+  }
+
+  .btn {
+    background: rgba(45, 29, 19, 0.9);
+    color: var(--parchment);
+    border: 1px solid rgba(197, 160, 89, 0.45);
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-family: 'Lora', serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover {
+    border-color: var(--brass);
+    background: rgba(70, 44, 27, 0.95);
+    transform: translateY(-1px);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #b88c3e, #8a6424);
+    color: #160f0a;
+    border-color: #e5c375;
+    font-weight: 700;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #cfa14c, #9e732a);
+    color: #160f0a;
+  }
+  .btn-danger {
+    border-color: rgba(190, 70, 60, 0.55);
+    color: #f3a69e;
+  }
+  .btn-danger:hover {
+    background: rgba(155, 61, 43, 0.35);
+    border-color: #e06c5b;
+  }
+
+  /* Bookshelf Container */
+  .library-container {
+    max-width: 1040px;
+    margin: 24px auto 0;
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 42px;
+  }
+
+  .shelf-unit {
+    position: relative;
+  }
+
+  .shelf-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 6px;
+  }
+
+  .brass-plaque {
+    background: linear-gradient(180deg, #3a2717, #24170d);
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 230, 160, 0.2), 0 3px 10px rgba(0,0,0,0.45);
+    padding: 5px 16px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brass-plaque::before,
+  .brass-plaque::after {
+    content: "•";
+    color: var(--brass-soft);
+    font-size: 12px;
+    opacity: 0.7;
+  }
+
+  .shelf-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: #ecd39c;
+    cursor: pointer;
+    letter-spacing: 0.4px;
+  }
+
+  .shelf-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    background: transparent;
+    border: 1px solid rgba(197, 160, 89, 0.25);
+    color: var(--parchment-dim);
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.2s;
+  }
+  .icon-btn:hover {
+    border-color: var(--brass);
+    color: var(--parchment);
+    background: rgba(212, 175, 55, 0.12);
+  }
+
+  /* Books Row */
+  .books-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 18px 16px;
+    min-height: 178px;
+    padding: 16px 18px 0;
+    background: linear-gradient(180deg, rgba(12, 8, 5, 0.65) 0%, rgba(28, 18, 11, 0.35) 100%);
+    border-left: 8px solid #2b190d;
+    border-right: 8px solid #2b190d;
+    border-top: 4px solid #221309;
+    box-shadow: inset 0 14px 28px rgba(0, 0, 0, 0.7);
+    position: relative;
+  }
+
+  /* Wooden Plank */
+  .wood-plank {
+    height: 22px;
+    background: linear-gradient(180deg, #6e4729 0%, #4d2f19 35%, #341e0f 85%, #201107 100%);
+    border-top: 1px solid rgba(255, 215, 160, 0.25);
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.8), 0 4px 6px rgba(0,0,0,0.6);
+    position: relative;
+  }
+
+  /* Book Card */
+  .book-card {
+    width: 108px;
+    height: 160px;
+    position: relative;
+    border-radius: 3px 6px 6px 3px;
+    cursor: grab;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+    box-shadow:
+      -4px 4px 10px rgba(0, 0, 0, 0.75),
+      0 2px 4px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    background: #2c1e16;
+    flex-shrink: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .book-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: -6px 14px 22px rgba(0, 0, 0, 0.85), 0 0 12px rgba(212, 175, 55, 0.22);
+    z-index: 5;
+  }
+
+  .book-card:active { cursor: grabbing; }
+
+  .book-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Book spine crease effect */
+  .book-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,0.16) 0%,
+      rgba(0,0,0,0.28) 5%,
+      rgba(255,255,255,0.08) 9%,
+      transparent 16%,
+      rgba(0,0,0,0.18) 100%);
+    pointer-events: none;
+  }
+
+  .book-badge-rating {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: rgba(20, 13, 8, 0.85);
+    color: var(--brass);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    z-index: 2;
+  }
+
+  .sortable-ghost {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+
+  /* Add Book Slot on Shelf */
+  .add-book-slot {
+    width: 96px;
+    height: 152px;
+    border: 1.5px dashed rgba(197, 160, 89, 0.32);
+    border-radius: 4px 6px 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: rgba(212, 175, 55, 0.55);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+    background: rgba(212, 175, 55, 0.03);
+    flex-shrink: 0;
+  }
+  .add-book-slot:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+    background: rgba(212, 175, 55, 0.09);
+  }
+  .add-book-slot span.plus {
+    font-size: 26px;
+    line-height: 1;
+  }
+  .add-book-slot span.lbl {
+    font-size: 12px;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 6, 4, 0.82);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: linear-gradient(180deg, #271a12, #1c120c);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 440px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.85);
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: #ecd39c;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--parchment-dim);
+    margin-bottom: 6px;
+  }
+
+  .form-group input[type="text"],
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: rgba(14, 9, 6, 0.75);
+    border: 1px solid rgba(197, 160, 89, 0.35);
+    color: var(--parchment);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    outline: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--brass);
+  }
+
+  /* Cover Upload Box */
+  .upload-box {
+    border: 1.5px dashed rgba(212, 175, 55, 0.45);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(14, 9, 6, 0.5);
+    transition: 0.2s;
+  }
+  .upload-box:hover { border-color: var(--brass); }
+  .upload-box img {
+    max-height: 160px;
+    border-radius: 4px;
+    display: none;
+    margin: 0 auto 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .upload-box p { font-size: 13px; color: var(--parchment-dim); }
+
+  /* Star Rating */
+  .stars-input {
+    display: flex;
+    gap: 8px;
+    font-size: 24px;
+    cursor: pointer;
+  }
+  .stars-input span {
+    color: rgba(212, 175, 55, 0.25);
+    transition: 0.15s;
+  }
+  .stars-input span.active { color: var(--brass); }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  /* Book Detail View */
+  .detail-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+  .detail-cover {
+    width: 155px;
+    height: 230px;
+    object-fit: cover;
+    border-radius: 4px 8px 8px 4px;
+    box-shadow: -6px 10px 24px rgba(0,0,0,0.85);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+  }
+  .detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--parchment);
+  }
+  .detail-author {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--brass-soft);
+    margin-top: -8px;
+  }
+  .detail-stars {
+    color: var(--brass);
+    font-size: 18px;
+    letter-spacing: 3px;
+  }
+  .detail-note {
+    background: rgba(244, 235, 217, 0.06);
+    border-left: 3px solid var(--brass-soft);
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--parchment);
+    width: 100%;
+    text-align: left;
+    white-space: pre-wrap;
+  }
+
+  .hint-footer {
+    text-align: center;
+    color: rgba(203, 187, 160, 0.45);
+    font-size: 12px;
+    margin-top: 46px;
+    padding: 0 16px;
+  }
+
+  @media (max-width: 600px) {
+    .book-card { width: 92px; height: 138px; }
+    .add-book-slot { width: 84px; height: 132px; }
+    .books-row { min-height: 155px; padding: 14px 10px 0; gap: 14px 11px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ornament">✦ ─── ✦ ─── ✦</div>
+  <h1 id="libraryTitle" title="Click to rename your library">My Private Library</h1>
+  <p class="subtitle">Drag and arrange your books however you like</p>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="openBookModal()">＋ Add Book</button>
+    <button class="btn" onclick="addNewShelf()">📚 New Shelf</button>
+    <button class="btn" onclick="exportBackup()">💾 Backup</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">📂 Restore</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+  </div>
+</header>
+
+<main class="library-container" id="libraryContainer"></main>
+
+<p class="hint-footer">Your books & covers are saved automatically on your device • Use "Backup" to move your library anytime</p>
+
+<!-- Add / Edit Book Modal -->
+<div class="modal-backdrop" id="bookModal">
+  <div class="modal">
+    <h2 id="bookModalHeading">Add a Book</h2>
+    <input type="hidden" id="editBookId">
+
+    <div class="form-group">
+      <label>Book Cover *</label>
+      <div class="upload-box" onclick="document.getElementById('coverInput').click()">
+        <img id="coverPreview" alt="Book Cover">
+        <p id="uploadText">Click to upload a book cover</p>
+      </div>
+      <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="handleCoverUpload(event)">
+    </div>
+
+    <div class="form-group">
+      <label>Book Title *</label>
+      <input type="text" id="bookTitleInput" placeholder="e.g., The Secret History">
+    </div>
+
+    <div class="form-group">
+      <label>Author (optional)</label>
+      <input type="text" id="bookAuthorInput" placeholder="Author's name">
+    </div>
+
+    <div class="form-group">
+      <label>Shelf</label>
+      <select id="bookShelfSelect"></select>
+    </div>
+
+    <div class="form-group">
+      <label>Rating (optional)</label>
+      <div class="stars-input" id="starsInput">
+        <span data-val="1">★</span>
+        <span data-val="2">★</span>
+        <span data-val="3">★</span>
+        <span data-val="4">★</span>
+        <span data-val="5">★</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Favorite Quote or Note (optional)</label>
+      <textarea id="bookNoteInput" rows="3" placeholder="A line you loved or your thoughts..."></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('bookModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBook()">Save Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- Book Details Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="detail-layout">
+      <img id="detCover" class="detail-cover" alt="">
+      <h3 id="detTitle" class="detail-title"></h3>
+      <p id="detAuthor" class="detail-author"></p>
+      <div id="detStars" class="detail-stars"></div>
+      <div id="detNote" class="detail-note"></div>
+    </div>
+    <div class="modal-footer" style="justify-content: space-between; margin-top: 22px;">
+      <button class="btn btn-danger" id="detDeleteBtn">Delete</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="detEditBtn">Edit</button>
+        <button class="btn btn-primary" onclick="closeModal('detailModal')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_NAME = 'VintageLibraryEN_DB';
+const STORE_NAME = 'libraryState';
+let db = null;
+
+let state = {
+  title: 'My Private Library',
+  shelves: [
+    { id: 'shelf_1', name: 'Favorites ✦', books: [] },
+    { id: 'shelf_2', name: 'Read', books: [] },
+    { id: 'shelf_3', name: 'To Be Read', books: [] }
+  ]
+};
+
+let currentCoverDataUrl = '';
+let selectedRating = 0;
+let sortableInstances = [];
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = e => reject(e);
+  });
+}
+
+function saveState() {
+  if (!db) return;
+  const tx = db.transaction(STORE_NAME, 'readwrite');
+  tx.objectStore(STORE_NAME).put(state, 'main');
+}
+
+function loadState() {
+  return new Promise(resolve => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get('main');
+    req.onsuccess = () => {
+      if (req.result) state = req.result;
+      resolve();
+    };
+    req.onerror = () => resolve();
+  });
+}
+
+function handleCoverUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 360;
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      currentCoverDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+      const preview = document.getElementById('coverPreview');
+      preview.src = currentCoverDataUrl;
+      preview.style.display = 'block';
+      document.getElementById('uploadText').textContent = 'Click to change cover';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+document.querySelectorAll('#starsInput span').forEach(star => {
+  star.addEventListener('click', () => {
+    const val = parseInt(star.dataset.val, 10);
+    selectedRating = (selectedRating === val) ? 0 : val;
+    updateStarUI();
+  });
+});
+
+function updateStarUI() {
+  document.querySelectorAll('#starsInput span').forEach(s => {
+    s.classList.toggle('active', parseInt(s.dataset.val, 10) <= selectedRating);
+  });
+}
+
+const titleEl = document.getElementById('libraryTitle');
+titleEl.addEventListener('click', () => {
+  const newTitle = prompt('Enter your library name:', state.title);
+  if (newTitle && newTitle.trim()) {
+    state.title = newTitle.trim();
+    titleEl.textContent = state.title;
+    document.title = state.title;
+    saveState();
+  }
+});
+
+function renderLibrary() {
+  titleEl.textContent = state.title;
+  document.title = state.title;
+
+  sortableInstances.forEach(inst => inst.destroy());
+  sortableInstances = [];
+
+  const container = document.getElementById('libraryContainer');
+  container.innerHTML = '';
+
+  state.shelves.forEach(shelf => {
+    const unit = document.createElement('section');
+    unit.className = 'shelf-unit';
+
+    const header = document.createElement('div');
+    header.className = 'shelf-header';
+    header.innerHTML = `
+      <div class="brass-plaque">
+        <span class="shelf-title" onclick="renameShelf('${shelf.id}')" title="Click to rename shelf">${escapeHtml(shelf.name)}</span>
+      </div>
+      <div class="shelf-actions">
+        <button class="icon-btn" onclick="renameShelf('${shelf.id}')" title="Rename shelf">✎</button>
+        ${state.shelves.length > 1 ? `<button class="icon-btn" onclick="deleteShelf('${shelf.id}')" title="Delete shelf">✕</button>` : ''}
+      </div>
+    `;
+
+    const row = document.createElement('div');
+    row.className = 'books-row';
+    row.dataset.shelfId = shelf.id;
+
+    shelf.books.forEach(book => {
+      const card = document.createElement('div');
+      card.className = 'book-card';
+      card.dataset.bookId = book.id;
+      card.title = book.title;
+      card.innerHTML = `
+        <img src="${book.cover}" alt="${escapeHtml(book.title)}">
+        ${book.rating ? `<span class="book-badge-rating">★ ${book.rating}</span>` : ''}
+      `;
+      card.addEventListener('click', () => openDetailModal(shelf.id, book.id));
+      row.appendChild(card);
+    });
+
+    const addSlot = document.createElement('div');
+    addSlot.className = 'add-book-slot';
+    addSlot.innerHTML = `<span class="plus">＋</span><span class="lbl">Add Book</span>`;
+    addSlot.addEventListener('click', () => openBookModal(shelf.id));
+    row.appendChild(addSlot);
+
+    const plank = document.createElement('div');
+    plank.className = 'wood-plank';
+
+    unit.appendChild(header);
+    unit.appendChild(row);
+    unit.appendChild(plank);
+    container.appendChild(unit);
+
+    const sortable = new Sortable(row, {
+      group: 'bookshelves',
+      animation: 220,
+      draggable: '.book-card',
+      filter: '.add-book-slot',
+      delay: 120,
+      delayOnTouchOnly: true,
+      ghostClass: 'sortable-ghost',
+      onMove: evt => !evt.related.classList.contains('add-book-slot'),
+      onEnd: () => syncOrderFromDOM()
+    });
+    sortableInstances.push(sortable);
+  });
+}
+
+function syncOrderFromDOM() {
+  const bookMap = {};
+  state.shelves.forEach(s => s.books.forEach(b => { bookMap[b.id] = b; }));
+
+  document.querySelectorAll('.books-row').forEach(row => {
+    const shelfId = row.dataset.shelfId;
+    const shelf = state.shelves.find(s => s.id === shelfId);
+    if (!shelf) return;
+    const newBooks = [];
+    row.querySelectorAll('.book-card').forEach(card => {
+      const b = bookMap[card.dataset.bookId];
+      if (b) newBooks.push(b);
+    });
+    shelf.books = newBooks;
+  });
+  saveState();
+}
+
+function addNewShelf() {
+  const name = prompt('New shelf name (e.g., Classics, Mystery, 2026 Reads):');
+  if (!name || !name.trim()) return;
+  state.shelves.push({
+    id: 'shelf_' + Date.now(),
+    name: name.trim(),
+    books: []
+  });
+  saveState();
+  renderLibrary();
+}
+
+function renameShelf(shelfId) {
+  const shelf = state.shelves.find(s => s.id === shelfId);
+  if (!shelf) return;
+  const name = prompt('Rename shelf:', shelf.name);
+  if (name && name.trim()) {
+    shelf.name = name.trim();
+    saveState();
+    renderLibrary();
+  }
+}
+
+function deleteShelf(shelfId) {
+  const shelf = state.shelves.find(s => s.id === shelfId);
+  if (!shelf) return;
+  const msg = shelf.books.length > 0
+    ? `This shelf has ${shelf.books.length} book(s). Delete the shelf and its books?`
+    : 'Are you sure you want to delete this shelf?';
+  if (!confirm(msg)) return;
+  state.shelves = state.shelves.filter(s => s.id !== shelfId);
+  saveState();
+  renderLibrary();
+}
+
+function openBookModal(preselectShelfId = null, editBookObj = null) {
+  const select = document.getElementById('bookShelfSelect');
+  select.innerHTML = state.shelves
+    .map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`)
+    .join('');
+
+  if (editBookObj) {
+    document.getElementById('bookModalHeading').textContent = 'Edit Book';
+    document.getElementById('editBookId').value = editBookObj.book.id;
+    document.getElementById('bookTitleInput').value = editBookObj.book.title;
+    document.getElementById('bookAuthorInput').value = editBookObj.book.author || '';
+    document.getElementById('bookNoteInput').value = editBookObj.book.note || '';
+    select.value = editBookObj.shelfId;
+    selectedRating = editBookObj.book.rating || 0;
+    currentCoverDataUrl = editBookObj.book.cover;
+    const prev = document.getElementById('coverPreview');
+    prev.src = currentCoverDataUrl;
+    prev.style.display = 'block';
+    document.getElementById('uploadText').textContent = 'Click to change cover';
+  } else {
+    document.getElementById('bookModalHeading').textContent = 'Add a Book';
+    document.getElementById('editBookId').value = '';
+    document.getElementById('bookTitleInput').value = '';
+    document.getElementById('bookAuthorInput').value = '';
+    document.getElementById('bookNoteInput').value = '';
+    document.getElementById('coverInput').value = '';
+    if (preselectShelfId) select.value = preselectShelfId;
+    selectedRating = 0;
+    currentCoverDataUrl = '';
+    document.getElementById('coverPreview').style.display = 'none';
+    document.getElementById('uploadText').textContent = 'Click to upload a book cover';
+  }
+
+  updateStarUI();
+  document.getElementById('bookModal').classList.add('open');
+}
+
+function saveBook() {
+  const title = document.getElementById('bookTitleInput').value.trim();
+  const author = document.getElementById('bookAuthorInput').value.trim();
+  const note = document.getElementById('bookNoteInput').value.trim();
+  const targetShelfId = document.getElementById('bookShelfSelect').value;
+  const editId = document.getElementById('editBookId').value;
+
+  if (!currentCoverDataUrl) {
+    alert('Please upload a book cover first.');
+    return;
+  }
+  if (!title) {
+    alert('Please enter the book title.');
+    return;
+  }
+
+  if (editId) {
+    let existing = null;
+    state.shelves.forEach(s => {
+      const idx = s.books.findIndex(b => b.id === editId);
+      if (idx !== -1) {
+        existing = s.books[idx];
+        if (s.id !== targetShelfId) s.books.splice(idx, 1);
+      }
+    });
+    if (existing) {
+      existing.title = title;
+      existing.author = author;
+      existing.note = note;
+      existing.rating = selectedRating;
+      existing.cover = currentCoverDataUrl;
+      const targetShelf = state.shelves.find(s => s.id === targetShelfId);
+      if (targetShelf && !targetShelf.books.some(b => b.id === editId)) {
+        targetShelf.books.push(existing);
+      }
+    }
+  } else {
+    const shelf = state.shelves.find(s => s.id === targetShelfId);
+    if (shelf) {
+      shelf.books.push({
+        id: 'book_' + Date.now(),
+        title,
+        author,
+        note,
+        rating: selectedRating,
+        cover: currentCoverDataUrl
+      });
+    }
+  }
+
+  saveState();
+  renderLibrary();
+  closeModal('bookModal');
+}
+
+function openDetailModal(shelfId, bookId) {
+  const shelf = state.shelves.find(s => s.id === shelfId);
+  const book = shelf?.books.find(b => b.id === bookId);
+  if (!book) return;
+
+  document.getElementById('detCover').src = book.cover;
+  document.getElementById('detTitle').textContent = book.title;
+  document.getElementById('detAuthor').textContent = book.author || '';
+  document.getElementById('detStars').textContent = book.rating ? '★'.repeat(book.rating) + '☆'.repeat(5 - book.rating) : '';
+
+  const noteEl = document.getElementById('detNote');
+  if (book.note) {
+    noteEl.textContent = book.note;
+    noteEl.style.display = 'block';
+  } else {
+    noteEl.style.display = 'none';
+  }
+
+  document.getElementById('detEditBtn').onclick = () => {
+    closeModal('detailModal');
+    openBookModal(shelfId, { shelfId, book });
+  };
+
+  document.getElementById('detDeleteBtn').onclick = () => {
+    if (!confirm(`Delete "${book.title}" from your library?`)) return;
+    shelf.books = shelf.books.filter(b => b.id !== bookId);
+    saveState();
+    renderLibrary();
+    closeModal('detailModal');
+  };
+
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-backdrop').forEach(bg => {
+  bg.addEventListener('click', e => {
+    if (e.target === bg) bg.classList.remove('open');
+  });
+});
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'my_vintage_library_backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.shelves)) {
+        state = parsed;
+        saveState();
+        renderLibrary();
+        alert('Library restored successfully! ✨');
+      } else {
+        alert('This file is not a valid backup.');
+      }
+    } catch {
+      alert('Could not read the backup file.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[m]);
+}
+
+openDB().then(loadState).then(renderLibrary);
+</script>
+</body>
+</html>
